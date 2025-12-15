@@ -1,0 +1,3723 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>منصة اللغة العربية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f1724;
+        --bg-gradient-start: #071127;
+        --card: #0b1220;
+        --card-overlay: rgba(11, 18, 32, 0.85);
+        --accent: #06b6d4;
+        --accent-hover: #0891b2;
+        --muted: #94a3b8;
+        --good: #10b981;
+        --bad: #ef4444;
+        --text: #e6eef6;
+        --border: rgba(255, 255, 255, 0.03);
+        --hover-bg: rgba(255, 255, 255, 0.08);
+      }
+
+      [data-theme="light"] {
+        --bg: #f9fafb;
+        --bg-gradient-start: #dbeafe;
+        --card: #ffffff;
+        --card-overlay: rgba(255, 255, 255, 0.95);
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --muted: #1e3a8a;
+        --good: #10b981;
+        --bad: #ef4444;
+        --text: #1f2937;
+        --border: rgba(59, 130, 246, 0.2);
+        --hover-bg: rgba(59, 130, 246, 0.1);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      }
+
+      body {
+        min-height: 100vh;
+        background: linear-gradient(
+          180deg,
+          var(--bg-gradient-start) 0%,
+          var(--bg) 100%
+        );
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 15px;
+        transition: background 0.3s ease, color 0.3s ease;
+      }
+
+      /* Theme Toggle Button */
+      .theme-toggle {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        z-index: 1000;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .theme-toggle:hover {
+        transform: scale(1.1) rotate(15deg);
+        background: var(--hover-bg);
+      }
+
+      .theme-toggle span {
+        font-size: 24px;
+        transition: transform 0.3s ease;
+      }
+
+      header {
+        width: 100%;
+        max-width: 1200px;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      h1 {
+        font-size: clamp(22px, 4vw, 32px);
+        margin-bottom: 8px;
+        font-weight: 700;
+      }
+
+      .subtitle {
+        color: var(--muted);
+        font-size: clamp(12px, 2vw, 14px);
+      }
+
+      /* Stats Bar with Glass Effect */
+      .stats-bar {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 10px;
+        width: 100%;
+        max-width: 1200px;
+        margin-bottom: 15px;
+        background: var(--card-overlay);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+
+      .stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5px;
+      }
+
+      .stat-value {
+        font-size: clamp(20px, 3vw, 28px);
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .stat-label {
+        font-size: clamp(11px, 1.5vw, 13px);
+        color: var(--muted);
+        margin-top: 4px;
+        text-align: center;
+      }
+
+      /* Progress Bar */
+      .progress-bar {
+        width: 100%;
+        max-width: 1200px;
+        height: 8px;
+        background: var(--border);
+        border-radius: 5px;
+        margin: 15px 0;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--good));
+        border-radius: 5px;
+        transition: width 0.5s ease;
+        width: 0%;
+      }
+
+      /* Main Container */
+      .main-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+        max-width: 1200px;
+        margin-top: 20px;
+      }
+
+      /* Center Boxes with Glass Background */
+      .center-boxes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+        width: 100%;
+      }
+
+      .box {
+        background: var(--card-overlay);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: clamp(25px, 4vw, 40px);
+        border-radius: 15px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+        min-height: 150px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .box::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          transparent 0%,
+          var(--hover-bg) 100%
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 0;
+      }
+
+      .box:hover::before {
+        opacity: 1;
+      }
+
+      .box:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 40px rgba(6, 182, 212, 0.3);
+        border-color: var(--accent);
+      }
+
+      .box-icon {
+        font-size: clamp(36px, 6vw, 48px);
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 1;
+        transition: transform 0.3s ease;
+      }
+
+      .box:hover .box-icon {
+        transform: scale(1.15);
+      }
+
+      .box-title {
+        font-size: clamp(18px, 3vw, 22px);
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Leaderboard with Glass Effect */
+      .leaderboard {
+        background: var(--card-overlay);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: 20px;
+        border-radius: 15px;
+        border: 1px solid var(--border);
+        width: 100%;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+
+      .leaderboard h3 {
+        text-align: center;
+        font-size: clamp(18px, 3vw, 22px);
+        margin-bottom: 15px;
+        color: var(--accent);
+      }
+
+      .leaderboard ol {
+        list-style: none;
+        padding: 0;
+      }
+
+      .leaderboard li {
+        background: var(--hover-bg);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.2s ease;
+        flex-wrap: wrap;
+        gap: 8px;
+        border: 1px solid var(--border);
+      }
+
+      .leaderboard li:hover {
+        background: var(--hover-bg);
+        transform: translateX(-5px);
+        box-shadow: 0 4px 15px rgba(6, 182, 212, 0.2);
+      }
+
+      .rank {
+        font-weight: 700;
+        color: var(--accent);
+        margin-left: 8px;
+        font-size: clamp(14px, 2vw, 16px);
+      }
+
+      .score {
+        color: var(--good);
+        font-weight: 700;
+        font-size: clamp(14px, 2vw, 16px);
+      }
+
+      /* Section Styles */
+      .section {
+        display: none;
+        width: 100%;
+        max-width: 1200px;
+        margin: auto;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .section.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .section-content {
+        background: var(--card-overlay);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: clamp(20px, 4vw, 30px);
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+
+      h2 {
+        text-align: center;
+        margin-bottom: 25px;
+        font-size: clamp(20px, 3vw, 26px);
+      }
+
+      .video-card {
+        background: var(--hover-bg);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        padding: 18px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid var(--border);
+      }
+
+      .video-card:hover {
+        background: var(--hover-bg);
+        transform: translateX(-5px);
+        box-shadow: 0 4px 15px rgba(6, 182, 212, 0.2);
+      }
+
+      .video-card strong {
+        font-size: clamp(16px, 2.5vw, 18px);
+      }
+
+      .video-card p {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: clamp(12px, 2vw, 14px);
+      }
+
+      video {
+        width: 100%;
+        border-radius: 10px;
+        margin-top: 15px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      button {
+        background: var(--accent);
+        border: none;
+        padding: clamp(10px, 2vw, 12px) clamp(18px, 3vw, 24px);
+        border-radius: 8px;
+        color: white;
+        font-size: clamp(14px, 2vw, 16px);
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        max-width: 300px;
+        box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+      }
+
+      button:hover {
+        background: var(--accent-hover);
+        transform: scale(1.05);
+        box-shadow: 0 6px 20px rgba(6, 182, 212, 0.4);
+      }
+
+      button:active {
+        transform: scale(0.98);
+      }
+
+      .back-btn {
+        display: block;
+        margin: 25px auto 0;
+        background: var(--hover-bg);
+        color: var(--text);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .back-btn:hover {
+        background: var(--hover-bg);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .username-input {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin: 20px 0;
+        align-items: center;
+      }
+
+      input {
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--hover-bg);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        color: var(--text);
+        outline: none;
+        text-align: center;
+        font-size: clamp(14px, 2vw, 16px);
+        width: 100%;
+        max-width: 400px;
+        transition: all 0.3s ease;
+      }
+
+      input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
+      }
+
+      input::placeholder {
+        color: var(--muted);
+      }
+
+      .question {
+        background: var(--hover-bg);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        padding: clamp(15px, 3vw, 20px);
+        border-radius: 10px;
+        margin-bottom: 20px;
+        border: 1px solid var(--border);
+      }
+
+      .question p {
+        margin-bottom: 15px;
+        font-size: clamp(16px, 2.5vw, 18px);
+      }
+
+      .question label {
+        display: block;
+        padding: 10px;
+        margin: 8px 0;
+        background: var(--hover-bg);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: clamp(14px, 2vw, 16px);
+        border: 1px solid var(--border);
+      }
+
+      .question label:hover {
+        background: var(--hover-bg);
+        transform: translateX(-3px);
+        border-color: var(--accent);
+      }
+
+      .question input[type="radio"] {
+        margin-left: 8px;
+        width: auto;
+        accent-color: var(--accent);
+      }
+
+      .result {
+        text-align: center;
+        font-size: clamp(18px, 3vw, 20px);
+        background: var(--card-overlay);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: clamp(20px, 4vw, 25px);
+        border-radius: 10px;
+        margin-top: 20px;
+        border: 2px solid var(--accent);
+        box-shadow: 0 8px 32px rgba(6, 182, 212, 0.2);
+      }
+
+      .answers-review {
+        margin-top: 30px;
+        padding: 20px;
+        background: var(--card-overlay);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 15px;
+        border: 1px solid var(--border);
+      }
+
+      .answers-review h3 {
+        text-align: center;
+        color: var(--accent);
+        margin-bottom: 20px;
+        font-size: clamp(18px, 2.5vw, 22px);
+      }
+
+      .review-item {
+        background: var(--hover-bg);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        padding: clamp(15px, 3vw, 18px);
+        border-radius: 10px;
+        margin-bottom: 15px;
+        border: 1px solid var(--border);
+      }
+
+      .review-item.correct {
+        border-left: 4px solid var(--good);
+      }
+
+      .review-item.incorrect {
+        border-left: 4px solid var(--bad);
+      }
+
+      .review-question {
+        font-weight: 700;
+        margin-bottom: 10px;
+        font-size: clamp(15px, 2.2vw, 17px);
+      }
+
+      .review-answer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        margin: 5px 0;
+      }
+
+      .correct-answer {
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid var(--good);
+      }
+
+      .wrong-answer {
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid var(--bad);
+      }
+
+      .answer-status {
+        font-weight: 700;
+        font-size: clamp(12px, 1.8vw, 14px);
+        padding: 2px 8px;
+        border-radius: 4px;
+        margin-right: 8px;
+      }
+
+      .status-correct {
+        background: var(--good);
+        color: white;
+      }
+
+      .status-incorrect {
+        background: var(--bad);
+        color: white;
+      }
+
+      .empty-state {
+        text-align: center;
+        color: var(--muted);
+        padding: 20px;
+        font-size: clamp(13px, 2vw, 14px);
+      }
+
+      .quiz-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
+
+      .quiz-card {
+        background: var(--card-overlay);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: 25px;
+        border-radius: 15px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+        min-height: 180px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+      }
+
+      .quiz-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          transparent 0%,
+          var(--hover-bg) 100%
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 0;
+      }
+
+      .quiz-card:hover::before {
+        opacity: 1;
+      }
+
+      .quiz-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 40px rgba(6, 182, 212, 0.3);
+        border-color: var(--accent);
+      }
+
+      .quiz-icon {
+        font-size: clamp(36px, 6vw, 48px);
+        margin-bottom: 12px;
+        position: relative;
+        z-index: 1;
+        transition: transform 0.3s ease;
+      }
+
+      .quiz-card:hover .quiz-icon {
+        transform: scale(1.15);
+      }
+
+      .quiz-title {
+        font-size: clamp(18px, 3vw, 22px);
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+        margin-bottom: 8px;
+      }
+
+      .quiz-description {
+        color: var(--muted);
+        font-size: clamp(12px, 2vw, 14px);
+        position: relative;
+        z-index: 1;
+      }
+
+      .foundation-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+      }
+
+      /* Test History Modal */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .modal-content {
+        background: var(--card-overlay);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        width: 90%;
+        max-width: 900px;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 25px;
+        margin: 20px;
+        transform: translateY(30px);
+        transition: transform 0.3s ease;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      .modal-overlay.active .modal-content {
+        transform: translateY(0);
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .modal-header h3 {
+        font-size: clamp(18px, 2.5vw, 22px);
+        color: var(--accent);
+        margin: 0;
+      }
+
+      .close-modal {
+        background: var(--hover-bg);
+        border: 1px solid var(--border);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 20px;
+      }
+
+      .close-modal:hover {
+        background: var(--bad);
+        color: white;
+        transform: rotate(90deg);
+      }
+
+      .test-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+        background: var(--hover-bg);
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+
+      .detail-item {
+        text-align: center;
+      }
+
+      .detail-label {
+        font-size: clamp(12px, 1.8vw, 14px);
+        color: var(--muted);
+        margin-bottom: 5px;
+      }
+
+      .detail-value {
+        font-size: clamp(14px, 2vw, 16px);
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      /* View Answers Button */
+      .view-answers-btn {
+        background: var(--hover-bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: clamp(11px, 1.5vw, 13px);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        margin-left: 10px;
+      }
+
+      .view-answers-btn:hover {
+        background: var(--accent);
+        color: white;
+        transform: translateY(-2px);
+      }
+
+      /* تحسين تخطيط العناصر في الليدر بورد */
+      .leaderboard-item-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        gap: 15px;
+      }
+
+      .leaderboard-info {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0; /* لمنع العناصر من التمدد خارج النطاق */
+      }
+
+      .leaderboard-actions {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        flex-shrink: 0; /* لمنع التصغير */
+      }
+
+      .student-name {
+        font-weight: 600;
+        font-size: clamp(14px, 2vw, 16px);
+        margin-bottom: 4px;
+      }
+
+      .quiz-info {
+        font-size: clamp(11px, 1.5vw, 13px);
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .score-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 768px) {
+        body {
+          padding: 10px;
+        }
+
+        .theme-toggle {
+          top: 10px;
+          left: 10px;
+          width: 45px;
+          height: 45px;
+        }
+
+        .stats-bar {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .center-boxes {
+          grid-template-columns: 1fr;
+        }
+
+        .box {
+          min-height: 120px;
+        }
+
+        .quiz-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .foundation-grid {
+          grid-template-columns: 1fr;
+        }
+
+        button {
+          max-width: 100%;
+        }
+
+        .answers-review {
+          padding: 15px;
+        }
+
+        .leaderboard li {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+
+        .leaderboard-item-content {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+
+        .leaderboard-actions {
+          width: 100%;
+          justify-content: space-between;
+          margin-top: 10px;
+          padding-top: 10px;
+          border-top: 1px solid var(--border);
+        }
+
+        .view-answers-btn {
+          margin-left: 0;
+          font-size: clamp(10px, 1.4vw, 12px);
+          padding: 5px 10px;
+        }
+
+        .modal-content {
+          padding: 20px;
+          width: 95%;
+          margin: 10px;
+        }
+
+        .test-details {
+          grid-template-columns: 1fr;
+        }
+
+        .score-container {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 5px;
+        }
+
+        .quiz-info {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 4px;
+        }
+      }
+
+      @media (min-width: 769px) and (max-width: 1024px) {
+        .center-boxes {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .quiz-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .foundation-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .leaderboard li {
+          flex-direction: row;
+        }
+
+        .leaderboard-item-content {
+          flex-direction: row;
+        }
+
+        .view-answers-btn {
+          font-size: clamp(10px, 1.4vw, 12px);
+          padding: 5px 10px;
+        }
+      }
+
+      @media (min-width: 1025px) {
+        .center-boxes {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .quiz-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+
+        .foundation-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+
+        .leaderboard li {
+          flex-direction: row;
+        }
+
+        .leaderboard-item-content {
+          flex-direction: row;
+        }
+
+        .view-answers-btn {
+          font-size: clamp(11px, 1.5vw, 13px);
+          padding: 6px 12px;
+        }
+      }
+
+      /* Smooth scrolling */
+      html {
+        scroll-behavior: smooth;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Theme Toggle Button -->
+    <div class="theme-toggle" onclick="toggleTheme()" title="تبديل الوضع">
+      <span id="themeIcon">🌙</span>
+    </div>
+
+    <!-- Header -->
+    <header>
+      <h1>منصة اللغة العربية</h1>
+      <p class="subtitle">استاذ ياسر شعبان</p>
+    </header>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-item">
+        <span class="stat-value" id="totalTests">0</span>
+        <span class="stat-label">الاختبارات المكتملة</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value" id="averageScore">0%</span>
+        <span class="stat-label">متوسط النتائج</span>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- الصفحة الرئيسية -->
+    <div id="home" class="section active">
+      <div class="main-container">
+        <!-- Center Boxes -->
+        <div class="center-boxes">
+          <div class="box" onclick="showSection('foundation')">
+            <div class="box-icon">📚</div>
+            <div class="box-title">تأسيس</div>
+          </div>
+          <div class="box" onclick="showSection('quiz')">
+            <div class="box-icon">✍️</div>
+            <div class="box-title">اختبارات</div>
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="leaderboard">
+          <h3>نتائج الاختبارات</h3>
+          <ol id="leaderboardList">
+            <li class="empty-state">مافي نتائج لحد الان</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- قسم التأسيس -->
+    <div id="foundation" class="section">
+      <div class="section-content">
+        <h2>الدروس التأسيسية</h2>
+        <div id="videos" class="foundation-grid">
+          <!-- سيتم ملء الفيديوهات ديناميكياً -->
+        </div>
+        <div id="videoPlayer" style="display: none; margin-top: 20px">
+          <video id="video" controls>
+            <source id="videoSource" src="" type="video/mp4" />
+          </video>
+          <button
+            onclick="startQuiz()"
+            style="margin: 15px auto; display: block"
+          >
+            ابدأ الاختبار الخاص بالدرس
+          </button>
+        </div>
+        <button class="back-btn" onclick="backHome()">← رجوع</button>
+      </div>
+    </div>
+
+    <!-- قسم الاختبار -->
+    <div id="quiz" class="section">
+      <div class="section-content">
+        <div id="quizSelection">
+          <h2> اختار اختبار</h2>
+          <div id="quizList" class="quiz-grid">
+            <!-- سيتم ملء الاختبارات ديناميكياً -->
+          </div>
+        </div>
+
+        <div id="quizContent" style="display: none">
+          <button
+            class="back-btn"
+            onclick="backToQuizSelection()"
+            style="margin: 0 0 20px 0; max-width: 200px"
+          >
+            ← اختر اختبار آخر
+          </button>
+          <h2 id="quizTitle">اختبار</h2>
+          <div class="username-input" id="usernameInput">
+            <label for="username">اكتب اسمك قبل البدء:</label>
+            <input type="text" id="username" placeholder="مثال: أحمد" />
+            <button onclick="confirmUsername()">ابدأ الاختبار</button>
+          </div>
+          <div id="quizContainer" style="display: none"></div>
+          <div id="result" class="result" style="display: none"></div>
+          <div id="answersReview" class="answers-review" style="display: none"></div>
+        </div>
+
+        <button class="back-btn" onclick="backHome()">← رجوع للرئيسية</button>
+      </div>
+    </div>
+
+    <!-- Modal لعرض الإجابات السابقة -->
+    <div id="testHistoryModal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle">تفاصيل الاختبار</h3>
+          <div class="close-modal" onclick="closeTestHistory()">×</div>
+        </div>
+        <div class="test-details">
+          <div class="detail-item">
+            <div class="detail-label">اسم الطالب</div>
+            <div class="detail-value" id="modalStudentName">-</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">اسم الاختبار</div>
+            <div class="detail-value" id="modalTestName">-</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">النتيجة</div>
+            <div class="detail-value" id="modalTestScore">-</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">تاريخ الاختبار</div>
+            <div class="detail-value" id="modalTestDate">-</div>
+          </div>
+        </div>
+        <div id="modalAnswersReview" class="answers-review">
+          <!-- سيتم ملء الإجابات هنا -->
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Theme Management
+      function initTheme() {
+        const savedTheme = localStorage.getItem("theme") || "dark";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        updateThemeIcon(savedTheme);
+      }
+
+      function toggleTheme() {
+        const currentTheme =
+          document.documentElement.getAttribute("data-theme");
+        const newTheme = currentTheme === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", newTheme);
+        localStorage.setItem("theme", newTheme);
+        updateThemeIcon(newTheme);
+      }
+
+      function updateThemeIcon(theme) {
+        const icon = document.getElementById("themeIcon");
+        icon.textContent = theme === "dark" ? "🌙" : "☀️";
+      }
+
+      // Initialize theme on page load
+      initTheme();
+
+      const sections = {
+        home: document.getElementById("home"),
+        foundation: document.getElementById("foundation"),
+        quiz: document.getElementById("quiz"),
+      };
+      const videoPlayer = document.getElementById("videoPlayer");
+      const videoEl = document.getElementById("video");
+      const videoSource = document.getElementById("videoSource");
+      const leaderboardList = document.getElementById("leaderboardList");
+      const statsBar = document.getElementById("statsBar");
+      const quizList = document.getElementById("quizList");
+      const videosContainer = document.getElementById("videos");
+      const answersReview = document.getElementById("answersReview");
+      const testHistoryModal = document.getElementById("testHistoryModal");
+
+      const lessons = {
+        video1: {
+          title: "الوحدة الاولى",
+          src: "",
+          description: "الكفاية النحوية 1-1",
+          icon: "📽️",
+        },
+        video2: {
+          title: "الوحدة الثانية",
+          src: "",
+          description: "الكفاية الاملائية 1-1 ",
+          icon: "📽️",
+        },
+        video3: {
+          title: "الوحدة الثالثة",
+          src: "",
+          description: "الكفاية القرائية 1-1",
+          icon: "📽️",
+        },
+        video4: {
+          title: "الوحدة الرابعة",
+          src: "",
+          description: "الكفاية الكتابية 1-1",
+          icon: "📽️",
+        },
+        video5: {
+          title: "الوحدة الخامسة",
+          src: "",
+          description: "كفاية الاستماع والتواصل 1-1",
+          icon: "📽️",
+        },
+        video6: {
+          title: "قريبا...",
+          src: "",
+          description: "",
+          icon: "🚧",
+        },
+        video7: {
+          title: "قريبا...",
+          src: "",
+          description: "",
+          icon: "🚧",
+        },
+        video8: {
+          title: "قريبا...",
+          src: "",
+          description: "",
+          icon: "🚧",
+        },
+        video9: {
+          title: "قريبا...",
+          src: "",
+          description: "",
+          icon: "🚧",
+        },
+        video10: {
+          title: "قريبا...",
+          src: "",
+          description: "",
+          icon: "🚧",
+        },
+      };
+
+      const quizzes = {
+        math: {
+          title: "اختبار الوحدة الاولى",
+          icon: "1️⃣",
+          description: "الكفاية النحوية 1-1",
+          questions: [
+            {
+              q: "أي من الكلمات التالية يعتبر فعلاً ماضياً؟",
+              options: ["يكتب", "كَتَبَ", "اكتب", "كتاب"],
+              answer: 1,
+            },
+            {
+              q: "كلمة 'الكتاب' في جملة 'قرأت الكتاب' هي اسم...",
+              options: ["نكرة", "معرفة", "فعل", "حرف"],
+              answer: 1,
+            },
+            {
+              q: "جملة 'العلمُ نافعٌ' هي جملة...",
+              options: ["فعلية", "اسمية", "شرطية", "استفهامية"],
+              answer: 1,
+            },
+            {
+              q: "ما علامة رفع الفاعل في جملة 'حضرَ المعلمون'؟",
+              options: ["الضمة", "الفتحة", "الواو", "الألف"],
+              answer: 2,
+            },
+            {
+              q: "كلمة 'في' تُصنّف على أنها...",
+              options: ["اسم", "فعل", "حرف", "ضمير"],
+              answer: 2,
+            },
+            {
+              q: "جملة 'أكل محمد' هي جملة:",
+              options: ["اسمية", "شرطية", "فعلية", "استفهامية"],
+              answer: 2,
+            },
+            {
+              q: "ما علامة رفع الفاعل في جملة (نجح التلاميذ)؟",
+              options: ["الفتحة", "الضمة", "الألف", "الواو"],
+              answer: 1,
+            },
+            {
+              q: "كلمة (الكتاب) تصنف على أنها:",
+              options: ["فعل", "حرف", "ضمير", "اسم"],
+              answer: 3,
+            },
+            {
+              q: "عند دخول 'إن' على جملة 'الصدق منجاة' تصبح:",
+              options: [
+                "إن الصدقُ منجاةَ",
+                "إن الصدقَ منجاةُ",
+                "إن الصدقُ منجاةُ",
+                "إن الصدقَ منجاةَ",
+              ],
+              answer: 3,
+            },
+            {
+              q: "الجملة التي ضُبطت بشكل صحيح هي:",
+              options: [
+                "إنّ المعلمين مخلصون",
+                "لعلَّ الطالباتَ ناجحاتٍ",
+                "كان أباك كريماً",
+                "ليت أخوك حاضراً",
+              ],
+              answer: 1,
+            },
+            {
+              q: "علامة نصب الخبر في جملة 'ما زال الصديقان وفيين' هي:",
+              options: ["الفتحة", "الألف", "الكسرة", "الياء"],
+              answer: 3,
+            },
+            {
+              q: "تعرب الأسماء الخمسة في حالة الرفع بـ:",
+              options: ["الواو", "الألف", "الضمة", "الياء"],
+              answer: 0,
+            },
+            {
+              q: "في جملة 'لعل المديرين مجتمعون'، كلمة 'المديرين' هي:",
+              options: [
+                "مبتدأ مرفوع",
+                "اسم لعل منصوب",
+                "خبر لعل مرفوع",
+                "فاعل مرفوع",
+              ],
+              answer: 1,
+            },
+            {
+              q: "ما علامة إعراب الفعل 'تسعى' في جملة 'يجب أن تسعى للخير'؟",
+              options: [
+                "الفتحة الظاهرة",
+                "الفتحة المقدرة",
+                "حذف حرف العلة",
+                "الضمة المقدرة",
+              ],
+              answer: 1,
+            },
+            {
+              q: "أي جملة تحتوي على فعل مضارع مجزوم؟",
+              options: [
+                "الطالب يقرأ الدرس",
+                "لن أهملَ واجبي",
+                "لم يكرمْ البخيل ضيفه",
+                "أحب أن أتعلمَ",
+              ],
+              answer: 2,
+            },
+            {
+              q: "علامة جزم الفعل 'يدعون' في جملة 'المؤمنون لم يدعوا للشر' هي:",
+              options: [
+                "السكون",
+                "حذف حرف العلة",
+                "حذف النون",
+                "الضمة المقدرة",
+              ],
+              answer: 2,
+            },
+            {
+              q: "في جملة 'من يزرعِ الخيرَ يحصدْه'، سُكّن آخر الفعل لأنه:",
+              options: [
+                "معتل الآخر",
+                "من الأفعال الخمسة",
+                "منع التقاء الساكنين",
+                "فعل الشرط",
+              ],
+              answer: 2,
+            },
+            {
+              q: "أي من الأفعال التالية من الأفعال الخمسة؟",
+              options: ["يحفظ", "يحفظان", "يحفظوا", "احفظ"],
+              answer: 1,
+            },
+            {
+              q: "ما علامة إعراب الفعل (يدعو) في جملة: يدعو محمد إلى الخير؟",
+              options: [
+                "الضمة الظاهرة",
+                "الضمة المقدرة",
+                "الواو",
+                "حذف حرف العلة",
+              ],
+              answer: 1,
+            },
+            {
+              q: "في جملة 'كوفئ المتفوقون' تعرب كلمة المتفوقون:",
+              options: [
+                "فاعل مرفوع بالضمة",
+                "نائب فاعل مرفوع بالواو",
+                "مفعول به منصوب بالياء",
+                "فاعل مرفوع بالألف",
+              ],
+              answer: 1,
+            },
+            {
+              q: "عند بناء الفعل 'يستخرج' للمجهول يصبح:",
+              options: ["استُخرِجَ", "يُستخرَجُ", "يَستَخْرِجُ", "يُستخرِجُ"],
+              answer: 1,
+            },
+            {
+              q: "الجملة التي تحتوي على نائب فاعل هي:",
+              options: [
+                "شرح المعلم الدرس",
+                "تشرق الشمس صباحاً",
+                "يفهم الشرح جيداً",
+                "ذهب الطالب إلى المدرسة",
+              ],
+              answer: 2,
+            },
+            {
+              q: "علامة رفع الفاعل في جملة 'حضر أخوك الحفل' هي:",
+              options: ["الضمة", "الألف", "الفتحة", "الواو"],
+              answer: 1,
+            },
+            {
+              q: "لتحويل جملة 'باع التاجر البضاعة' للمجهول:",
+              options: [
+                "بِيعَت البضاعة",
+                "بُوعَت البضاعة",
+                "باعت البضاعة",
+                "يباع البضاعة",
+              ],
+              answer: 0,
+            },
+            {
+              q: "عند دخول (إنّ) على جملة 'المعلمان ماهران' تصبح:",
+              options: [
+                "إن المعلمان ماهران",
+                "إن المعلمين ماهران",
+                "إن المعلمين ماهرين",
+                "إن المعلمان ماهرين",
+              ],
+              answer: 2,
+            },
+            {
+              q: "الجملة التي تحتوي على فعل مضارع مجزوم:",
+              options: [
+                "يجب أن تجتهدَ",
+                "الطالب لن يقصرَ",
+                "لتساعدْ أخاك",
+                "المسلم يرجو رحمة ربه",
+              ],
+              answer: 2,
+            },
+            {
+              q: "عند بناء جملة 'باع الفلاح المحصول' للمجهول:",
+              options: [
+                "بيع المحصول",
+                "بوع المحصول",
+                "باع المحصول",
+                "بيع المحصولَ",
+              ],
+              answer: 0,
+            },
+            {
+              q: "علامة إعراب كلمة (أبوك) في جملة 'كان أبوك رجلاً فاضلاً' هي:",
+              options: [
+                "الضمة الظاهرة",
+                "الألف لأنه من الأسماء الخمسة",
+                "الضمة المقدرة",
+                "الواو لأنه من الأسماء الخمسة",
+              ],
+              answer: 1,
+            },
+            {
+              q: "الضبط الصحيح لفعل الشرط وجوابه في 'إن تدعُ بالخير تنلْ الأجر' هو:",
+              options: [
+                "تدعُ - تنلْ",
+                "تدعُ - تنالُ",
+                "تدعِ - تنلْ",
+                "تدعُ - تنالْ",
+              ],
+              answer: 0,
+            },
+            // أسئلة صح/خطأ المضافة
+            {
+              q: "الجملة الاسمية تبدأ بفعل.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "الفعل 'يذهب' هو فعل مضارع.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "الضمائر مثل (هو، هي، أنت) تعتبر من الأسماء النكرة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "تتكون الجملة الفعلية من فعل وفاعل.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "علامة جر الاسم المفرد هي الفتحة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "كان ينصب المبتدأ ويرفع الخبر.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "علامة رفع جمع المذكر السالم هي الواو.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "'إنَّ' تنصب المبتدأ وترفع الخبر.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "كلمة 'الطالبان' مرفوعة بالألف.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "لا يتغير ضبط المبتدأ والخبر بعد دخول لا النافية للجنس.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "الفعل المضارع يكون منصوبًا دائمًا إذا سبقته (لا).",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "علامة جزم الفعل المعتل الآخر هي حذف حرف العلة.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "الأفعال الخمسة ترفع بالضمة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "فعل الشرط وجوابه مجزومان إذا كانت الأداة جازمة.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "الفعلان 'يرمي' و'يدعو' ينصبان بفتحة ظاهرة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "كلمة 'يرسمان' من الأفعال الخمسة.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            { q: "نائب الفاعل اسم مرفوع.", options: ["صح", "خطأ"], answer: 0 },
+            {
+              q: "الفعل المضارع يُبنى للمجهول بضم أوله وكسر ما قبل آخره.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "الفاعل ونائب الفاعل دائماً مرفوعان.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "في جملة 'أكرم الضيف' الفاعل ضمير مستتر تقديره أنت.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "علامة رفع جمع المذكر السالم هي الضمة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "الفاعل ونائب الفاعل من المرفوعات.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            { q: "لعل من أخوات كان.", options: ["صح", "خطأ"], answer: 1 },
+            {
+              q: "علامة جزم الأفعال الخمسة حذف النون.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "في جملة 'شُرح الدرس' كلمة 'الدرس' فاعل.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "الجملة الاسمية هي التي تبدأ بفعل.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+          ],
+        },
+        arabic: {
+          title: "اختبار الوحدة الثانية",
+          icon: "2️⃣",
+          description: "الكفاية الاملائية 1-1",
+          questions: [
+            {
+              q: "اختر الجملة التي استخدمت فيها الفاصلة المنقوطة استخدامًا صحيحًا.",
+              options: [
+                "أحب الفاكهة؛ والتمر والعنب.",
+                "لم أحضر الحصة؛ لأني كنت مريضًا.",
+                "ما أجمل السماء؛",
+                "قال الحكيم؛ الصبر مفتاح الفرج.",
+              ],
+              answer: 1, // الجواب الصحيح هو الخيار الثاني (index 1)
+            },
+            {
+              q: "ما علامة الترقيم المناسبة لوضعها بعد المنادى في جملة 'يا محمد ... أقبل'؟",
+              options: [".", "،", ":", "؟"],
+              answer: 1, // فاصلة
+            },
+            {
+              q: "توضع النقطتان الرأسيتان (:) في الموضع التالي:",
+              options: [
+                "نهاية الجمل التي تعبر عن انفعال.",
+                "بين جملتين إحداهما نتيجة للأخرى.",
+                "بعد فعل القول أو ما في معناه.",
+                "نهاية الجملة الاستفهامية.",
+              ],
+              answer: 2, // بعد فعل القول
+            },
+            {
+              q: "في جملة 'الكلمة ثلاثة أقسام ... اسم، وفعل، وحرف'، ما العلامة المناسبة؟",
+              options: ["؛", "،", ".", ":"],
+              answer: 3, // نقطتان رأسيتان
+            },
+            {
+              q: "أي من العلامات التالية تستخدم لحصر الكلام المقتبس حرفيًا؟",
+              options: ["()", '" "', "--", "،"],
+              answer: 1, // علامتا التنصيص
+            },
+            {
+              q: "ما علامة الترقيم المناسبة في نهاية جملة 'ما أجمل الربيع'؟",
+              options: ["؟", "!", ".", "؛"],
+              answer: 1, // علامة تعجب
+            },
+            {
+              q: "توضع الفاصلة المنقوطة (؛) بين جملتين...",
+              options: [
+                "غير مترابطتين",
+                "إحداهما سؤال والأخرى جواب",
+                "إحداهما سبب للأخرى أو نتيجة لها",
+                "للتعداد فقط",
+              ],
+              answer: 2, // سبب ونتيجة
+            },
+            {
+              q: "ما العلامة التي تأتي بعد كلمة 'خمسة'؟",
+              options: ["،", ".", "؛", ":"],
+              answer: 3, // نقطتان رأسيتان
+            },
+            {
+              q: "ما العلامة التي توضع حول الكلام المنقول حرفيًا؟",
+              options: ["()", "--", '" "', "لا شيء"],
+              answer: 2, // علامتا التنصيص
+            },
+            {
+              q: "أي من الجمل التالية استخدمت فيها الفاصلة (،) بشكل صحيح؟",
+              options: [
+                "يا، رجل انتبه",
+                "يا رجل، انتبه",
+                "يا رجل انتبه،",
+                "،يا رجل انتبه",
+              ],
+              answer: 1, // الخيار الثاني
+            },
+            {
+              q: "ما هو الغرض الرئيسي من استخدام العناوين الجانبية في نص ما؟",
+              options: [
+                "زيادة عدد صفحات النص.",
+                "تقسيم الموضوع إلى أفكار رئيسة وتسهيل تصفحه.",
+                "جعل النص يبدو أكثر تعقيدًا.",
+                "استبدال العنوان الرئيسي.",
+              ],
+              answer: 1, // تقسيم الموضوع
+            },
+            {
+              q: "أي من أعراف الكتابة التالية يعد الأنسب لعرض خطوات متسلسلة؟",
+              options: [
+                "الإبراز بالتلوين.",
+                "الكتابة في فقرة واحدة طويلة.",
+                "التعداد الرقمي.",
+                "استخدام الجداول.",
+              ],
+              answer: 2, // التعداد الرقمي
+            },
+            {
+              q: "يطبق الكاتب عرفًا يسمى:",
+              options: ["التعداد.", "التلخيص.", "كتابة الفقرات.", "الإبراز."],
+              answer: 3, // الإبراز
+            },
+            {
+              q: "فائدة الالتزام بفكرة رئيسة واحدة لكل فقرة:",
+              options: [
+                "تقليل طول النص.",
+                "زيادة التركيز ومنع تداخل الأفكار.",
+                "السماح باستخدام الصور بشكل أكبر.",
+                "إجبار القارئ على إعادة قراءة النص.",
+              ],
+              answer: 1, // زيادة التركيز
+            },
+            {
+              q: "العادات المتفق عليها لتنظيم المادة المكتوبة تسمى:",
+              options: [
+                "قواعد الإملاء.",
+                "قواعد النحو.",
+                "أعراف الكتابة.",
+                "علامات الترقيم.",
+              ],
+              answer: 2, // أعراف الكتابة
+            },
+            {
+              q: "علامة الترقيم المناسبة بين جملتين الثانية سبب للأولى:",
+              options: ["،", ".", "؛", "؟"],
+              answer: 2, // فاصلة منقوطة
+            },
+            {
+              q: "وضعت الفاصلة بعد 'محمد' لأنها:",
+              options: ["فعل أمر", "المنادى", "اسم علم", "بداية الجملة"],
+              answer: 1, // المنادى
+            },
+            {
+              q: "من أعراف الكتابة وليس من علامات الترقيم:",
+              options: [
+                "وضع نقطة في نهاية الجملة",
+                "استخدام علامة التعجب",
+                "البدء بفراغ في أول الفقرة",
+                "استخدام القوسين",
+              ],
+              answer: 2, // البدء بفراغ
+            },
+            {
+              q: "توضع النقطتان الرأسيتان (:) في الموضع التالي:",
+              options: [
+                "بعد جملة التعجب",
+                "بين العدد والمعدود",
+                "بعد فعل القول (قال، أجاب،...)",
+                "في نهاية السؤال",
+              ],
+              answer: 2, // بعد فعل القول
+            },
+            {
+              q: "للتعبير عن مشاعر قوية مثل الفرح الشديد أو الدهشة نستخدم:",
+              options: [".", "،", "؟", "!"],
+              answer: 3, // علامة تعجب
+            },
+            {
+              q: "سبب استخدام النقطتين في 'الكتب السماوية أربعة:'",
+              options: [
+                "للتعبير عن التعجب.",
+                "لأنها نهاية جملة استفهامية.",
+                "لأن ما بعدها تفصيل لما قبلها.",
+                "لأنها جملة اعتراضية.",
+              ],
+              answer: 2, // تفصيل لما قبلها
+            },
+            {
+              q: "ما العلامة التي توضع في نهاية جملة 'ما أجمل الرياض'؟",
+              options: ["؟", ".", "!", "،"],
+              answer: 2, // علامة تعجب
+            },
+            {
+              q: "فائدة استخدام العناوين الجانبية في نص طويل:",
+              options: [
+                "زيادة عدد صفحات النص.",
+                "جعل النص يبدو أجمل.",
+                "تزيين النص.",
+                "تحديد معنى كل جزء وسرعة الوصول للمعلومة.",
+              ],
+              answer: 3, // تحديد المعنى والسرعة
+            },
+            {
+              q: "توضع الجملة الاعتراضية مثل 'رحمه الله' بين:",
+              options: [":", "( ) أو - -", "!!", "، ،"],
+              answer: 1, // قوسين أو شرطتين
+            },
+            {
+              q: "بين جملتي سبب ونتيجة نضع:",
+              options: ["،", ".", "؛", "؟"],
+              answer: 2, // فاصلة منقوطة
+            },
+            // أسئلة صح/خطأ (مصححة)
+            {
+              q: "تستخدم النقطة للدلالة على أن معنى الجملة لم يكتمل بعد.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "تستخدم الفاصلة المنقوطة بين جملتين مترابطتين سبب ونتيجة.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+            {
+              q: "يقتصر استخدام علامة التعجب على التعبير عن الدهشة فقط.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "تستخدم القوسان لوضع الجمل الاعتراضية.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+            {
+              q: "الفاصلة تدل على وقفة أطول من النقطة.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "توضع النقطة في نهاية الجملة الاستفهامية.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "تُستخدم الفاصلة للفصل بين أقسام الشيء الواحد عند تعداده.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+            {
+              q: "تُستخدم الشرطة في بداية الجمل الحوارية.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+            {
+              q: "علامة الحذف (...) تدل على كلام تام بلا نقص.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "القوسان الهلاليان تستخدم للجمل الاعتراضية.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+            {
+              q: "استخدام الخط العريض أسلوب من أساليب الإبراز.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+            {
+              q: "يمكن كتابة ثلاث أفكار رئيسة في فقرة واحدة.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "هدف أعراف الكتابة جمالي فقط.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "التعداد يساعد على تنظيم القوائم.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+            {
+              q: "العنوان الرئيسي يجب أن يكون غامضًا.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "تقسيم النص إلى فقرات يسهل القراءة.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+            {
+              q: "تستخدم الفاصلة لإنهاء معنى الجملة.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "علامات الترقيم مجرد زخارف.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "توضع علامة الاستفهام في نهاية كل جملة تبدأ بأداة استفهام.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+            {
+              q: "علامتا التنصيص تستخدمان لحصر الجمل الاعتراضية.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "أعراف الكتابة تساعد على فهم النص.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+            {
+              q: "تستخدم الفاصلة لإنهاء الكلام نهائيًا.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "يمكن فهم نص طويل بدون علامات ترقيم.",
+              options: ["صح", "خطأ"],
+              answer: 1, // خطأ
+            },
+            {
+              q: "تقسيم النص إلى فقرات ينظم الأفكار.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+            {
+              q: "وضع الأسئلة داخل النص يثير الانتباه.",
+              options: ["صح", "خطأ"],
+              answer: 0, // صح
+            },
+          ],
+        },
+        logic: {
+          title: "اختبار الوحدة الثالثة",
+          icon: "3️⃣",
+          description: "الكفاية القرائية 1-1",
+          questions: [
+            // ======================
+            //   أسئلة اختيار من متعدد
+            // ======================
+
+            {
+              q: "ما هو الهدف الرئيسي من طرح سؤال 'ماذا أعرف عن الموضوع؟' قبل القراءة؟",
+              options: [
+                "تحديد وقت القراءة.",
+                "تنشيط المعرفة السابقة وربطها بالمعلومات الجديدة.",
+                "تخطي الأجزاء المعروفة في النص.",
+                "كتابة ملخص قبل القراءة.",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "عند قراءة رواية من أجل المتعة، أي الأسئلة التالية يكون الأقل أهمية؟",
+              options: [
+                "ماذا أعرف عن المؤلف؟",
+                "ما الذي أحتاجه للاستمتاع بالقراءة؟",
+                "أين سأجد تلخيصًا للأحداث الرئيسية؟",
+                "ما هو الهدف من قراءتي؟",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "أي من الإجراءات التالية يساعد في الإجابة عن سؤال 'كيف سأتأكد من فهم الموضوع؟'",
+              options: [
+                "القراءة بصوت عالٍ.",
+                "وضع خطوط تحت كل الجمل.",
+                "محاولة شرح الفكرة لشخص آخر.",
+                "استخدام قلم رصاص.",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "طرح الأسئلة قبل القراءة يصنف ضمن أي نوع من مهارات التفكير؟",
+              options: [
+                "التفكير الإبداعي",
+                "التفكير الناقد",
+                "التفكير التخطيطي والاستراتيجي",
+                "التفكير العاطفي",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "الفائدة الأساسية من المفاضلة بين القراءة بأسئلة وبدونها هي إدراك أن القراءة الهادفة تؤدي إلى:",
+              options: [
+                "قراءة أسرع فقط.",
+                "فهم أعمق وتركيز أعلى.",
+                "الحاجة إلى أدوات أقل.",
+                "تقليل المتعة في القراءة.",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "أي من التالي يصنف كمهارة استقبال لغوية؟",
+              options: ["الكتابة", "التحدث", "القراءة", "الخطابة"],
+              answer: 2,
+            },
+
+            {
+              q: "ما هي أفضل استراتيجية للبدء في قراءة فصل دراسي جديد بهدف الفهم العميق؟",
+              options: [
+                "حفظ المصطلحات الجديدة فقط.",
+                "قراءة الملخص في نهاية الفصل فقط.",
+                "تصفح العناوين والصور والرسوم البيانية أولًا.",
+                "البدء بالقراءة التفصيلية من أول كلمة.",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "تحويل عنوان مثل 'أسباب الحرب العالمية الأولى' إلى سؤال 'ما هي أسباب الحرب العالمية الأولى؟' هو تطبيق لاستراتيجية:",
+              options: ["التلخيص", "طرح الأسئلة", "التسميع", "التحليل"],
+              answer: 1,
+            },
+
+            {
+              q: "الهدف الأساسي من القراءة المركزة للاستذكار هو:",
+              options: [
+                "الترفيه والتسلية",
+                "الانتهاء من الكتاب بسرعة",
+                "الفهم العميق وتثبيت المعلومات",
+                "التعرف على أسلوب الكاتب",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "أي من الأفعال التالية يعبر عن مرحلة 'ما بعد القراءة'؟",
+              options: [
+                "تصفح الفهرس",
+                "وضع خط تحت الجمل المهمة",
+                "توقع محتوى النص",
+                "مراجعة الملاحظات وتلخيص الأفكار",
+              ],
+              answer: 3,
+            },
+
+            {
+              q: "ما الهدف الرئيسي من فحص الرسوم والجداول أثناء القراءة التمهيدية؟",
+              options: [
+                "تقدير الجهد الفني للمؤلف",
+                "تلخيص المعلومات المعقدة والمساعدة على الفهم",
+                "ملء الفراغات في الصفحة",
+                "حفظ أشكالها للامتحان",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "أي من العمليات التالية يساعد بشكل مباشر في رسم خريطة ذهنية للكتاب؟",
+              options: [
+                "قراءة مطالع فقرات المقدمة فقط",
+                "فحص جودة الطباعة والألوان",
+                "قراءة العناوين الرئيسية والجانبية والفهرس",
+                "قراءة الكتاب كاملًا كلمة بكلمة",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "لتحديد الموضوع العام للكتاب بشكل سريع، ينبغي التركيز على قراءة:",
+              options: [
+                "خاتمة الكتاب",
+                "قائمة المراجع",
+                "مطالع فقرات المقدمة",
+                "هوامش الصفحات",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "معرفة مواضع الفهارس والملاحق وأسلوب عرض المعلومات يندرج تحت عملية:",
+              options: [
+                "فحص الرسوم والجداول",
+                "أخذ فكرة عن بنية الكتاب",
+                "قراءة العناوين الرئيسية",
+                "تحديد أهداف المؤلف",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "عندما يلخص المؤلف فكرة رئيسية في نهاية فصل، فإنه يقوم بـ:",
+              options: [
+                "زيادة عدد صفحات الكتاب",
+                "إرباك القارئ بمعلومات إضافية",
+                "مساعدة القارئ على التركيز وتثبيت الفهم",
+                "اختبار قدرة القارئ على الحفظ",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "في أي خطوة من خطوات القراءة المتعمقة يتم تحويل الأفكار الرئيسة إلى صيغة استفهام؟",
+              options: ["استطلع", "اسأل", "اقرأ", "راجع"],
+              answer: 1,
+            },
+
+            {
+              q: "الهدف الرئيسي من خطوة 'أجب' التي تتضمن إغلاق الكتاب هو:",
+              options: [
+                "أخذ قسط من الراحة.",
+                "تلخيص النص كتابيًا.",
+                "اختبار الفهم الحقيقي واستدعاء المعلومات.",
+                "البحث عن معلومات إضافية.",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "عندما تقرأ العناوين ومقدمات الفقرات فقط لتكوين فكرة عامة، فإنك تطبق خطوة:",
+              options: ["راجع", "اقرأ", "أجب", "استطلع"],
+              answer: 3,
+            },
+
+            {
+              q: "ما هو الإجراء الذي تقوم به في خطوة 'راجع'؟",
+              options: [
+                "طرح أسئلة جديدة.",
+                "قراءة النص لأول مرة.",
+                "مقارنة إجاباتك بالنص.",
+                "كتابة الأفكار الرئيسية فقط.",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "ما الترتيب الصحيح لخطوات القراءة المتعمقة؟",
+              options: [
+                "استطلع، اقرأ، اسأل، أجب، راجع.",
+                "اسأل، استطلع، اقرأ، أجب، راجع.",
+                "استطلع، اسأل، اقرأ، أجب، راجع.",
+                "اقرأ، اسأل، استطلع، راجع، أجب.",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "ما الهدف الرئيسي من سؤال 'هل الإجابة صحيحة؟'؟",
+              options: [
+                "كتابة أسئلة جديدة.",
+                "التحقق من دقة الفهم.",
+                "تلخيص النص.",
+                "تحديد موعد للمراجعة.",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "عندما تسأل نفسك 'هل أنا بحاجة للمزيد من المعلومات؟' فإن الهدف هو:",
+              options: [
+                "إنهاء المذاكرة بسرعة.",
+                "تحديد موعد للاختبار.",
+                "سد الثغرات المعرفية.",
+                "التأكد من جمال الخط.",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "أي من التالي يعد من مواصفات الملخص الجيد؟",
+              options: [
+                "أن يكون قصيرًا جدًا.",
+                "أن يحتوي على الأفكار الرئيسية.",
+                "أن يكون منقولًا حرفيًا.",
+                "أن يخلو من الرسوم والجداول.",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "خطوة 'تحديد موعد المراجعة اللاحقة' تساعد على:",
+              options: [
+                "فهم الموضوع لأول مرة.",
+                "تثبيت المعلومات على المدى الطويل.",
+                "إيجاد أخطاء في الكتاب.",
+                "مقارنة إجاباتك مع زملائك.",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "الهدف من سؤال 'هل أجبت عن جميع الأسئلة؟' هو التأكد من:",
+              options: [
+                "سهولة الاختبار.",
+                "إجابة كل التساؤلات الذاتية.",
+                "احتواء الملخص على صور.",
+                "امتلاك معلومات أكثر من الآخرين.",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "أي من الاستراتيجيات التالية الأنسب لتنظيم موضوع بفكرة رئيسة وأفكار فرعية؟",
+              options: [
+                "جداول التصنيف",
+                "التسميع",
+                "شجرة الذاكرة",
+                "تدوين الملحوظات",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "عندما يواجه الطالب صعوبة في فهم جزء من النص، ما الرمز المستخدم في تدوين الملحوظات؟",
+              options: ["*", "؟", "!", "+"],
+              answer: 1,
+            },
+
+            {
+              q: "الهدف الرئيس من طرح الأسئلة قبل القراءة هو:",
+              options: [
+                "اختبار الذاكرة.",
+                "كتابة ملخص.",
+                "تنشيط المعرفة المسبقة.",
+                "حفظ المعلومات.",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "الاستراتيجية التي تعتمد على تحويل المعلومات إلى مادة مسموعة هي:",
+              options: ["التلخيص", "التسميع", "الأسئلة", "الرسوم والجداول"],
+              answer: 1,
+            },
+
+            {
+              q: "الخطوة التي تدمج مخرجات الأسئلة والرسوم والملخصات هي:",
+              options: [
+                "القراءة التمهيدية",
+                "تحديد الهدف",
+                "التلخيص",
+                "التصفح السريع",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "الهدف من خطوة 'اسأل' هو:",
+              options: [
+                "حفظ النص.",
+                "زيادة السرعة.",
+                "تحويل القراءة إلى بحث نشط.",
+                "التحقق من الأخطاء الإملائية.",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "أي من الأنشطة التالية ينتمي لمرحلة 'ما بعد القراءة'؟",
+              options: [
+                "تصفح العناوين.",
+                "وضع خط تحت المهم.",
+                "كتابة ملخص.",
+                "توقع محتوى النص.",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "تساعد القراءة التمهيدية السريعة على:",
+              options: [
+                "فهم التفاصيل الدقيقة.",
+                "أخذ فكرة عامة.",
+                "حفظ التواريخ.",
+                "نقد أفكار الكاتب.",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "استخدام مخطط 'هيكل السمكة' مفيد في:",
+              options: [
+                "كتابة القصص.",
+                "تنظيم الأسباب والنتائج.",
+                "حفظ المفردات.",
+                "تحليل الشعر.",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "عندما تسميع ما قرأته بلغتك، فأنت تطبق:",
+              options: ["الاستطلاع", "السؤال", "القراءة", "الاسترجاع"],
+              answer: 3,
+            },
+
+            // ======================
+            //        صح / خطأ
+            // ======================
+
+            {
+              q: "تتشابه أهداف القراءة بغض النظر عن نوع النص.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "أسئلة ما قبل القراءة تبني جسرًا مع المعرفة السابقة.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "القراءة المركزة تقتصر على المواد العلمية.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "وضع خطة للقراءة جزء من القراءة المركزة.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "القراءة بهدف تكون أكثر فاعلية من العشوائية.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "أهمية القراءة تقتصر على النجاح المدرسي.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "القارئ الماهر هو من يقرأ بسرعة فقط.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "ربط الجديد بالمعرفة السابقة يزيد الفهم.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "الكتابة والتحدث مهارتان للإرسال.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "تحديد الهدف قبل القراءة يوجه التركيز.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "القراءة التمهيدية تغني عن القراءة المركزة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "قراءة العناوين تعطي تصور هيكلي للموضوع.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "القراءة التمهيدية تحدد مواضع التركيز لاحقًا.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "يجب تجاهل الرسوم والجداول لتوفير وقت.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "القراءة التمهيدية تعطي فكرة عامة عن الموضوع.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "في خطوة استطلع نقرأ النص كلمة بكلمة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "القراءة المتعمقة استراتيجية سلبية.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "تحويل الأفكار إلى أسئلة يزيد التركيز.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "خطوة راجع مجرد إعادة قراءة سريعة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "الهدف النهائي للقراءة المتعمقة هو الفهم والتذكر.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "أسئلة ما بعد القراءة فائدتها حفظ المعلومات فقط.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "عرض الإجابات على الزملاء مفيد للتحقق.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "الملخص الجيد يجب أن يجيب عن كل الأسئلة.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "مرحلة ما بعد القراءة اختيارية.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "التخطيط للمراجعة خطوة غير مهمة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "التلخيص هو الخطوة الأولى في القراءة المركزة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "إستراتيجية التسميع يمكن تطبيقها فرديًا.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "الرسوم والجداول تفيد فقط المواد العلمية.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "التلخيص الجيد هو نسخ الجمل المهمة فقط.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "استخدام الرموز أثناء الملاحظات يزيد التفاعل.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "القراءة المركزة تزيد السرعة فقط.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "تلخيص المعلومات بأسلوبك أفضل من النسخ الحرفي.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "تبدأ القراءة الفعالة بالبحث عن التفاصيل مباشرة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "المراجعة الدورية للملخصات غير ضرورية.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "طرح الأسئلة قبل القراءة يحدد الأهداف.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+          ],
+        },
+        english: {
+          title: "اختبار الوحدة الرابعة",
+          icon: "4️⃣",
+          description: "الكفاية الكتابية 1-1",
+          questions: [
+            // ======================
+            //   أسئلة اختيار من متعدد
+            // ======================
+
+            {
+              q: "ما هو الجزء من القصة الذي يمثل ذروة التوتر والصراع؟",
+              options: ["البداية", "الحل", "العقدة", "الفكرة"],
+              answer: 2,
+            },
+
+            {
+              q: "الشخصية التي تدور حولها معظم أحداث القصة تسمى:",
+              options: [
+                "الشخصية الثانوية",
+                "الشخصية الرئيسة (البطل)",
+                "الراوي",
+                "الشخصية الهامشية",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "ما هو العنصر الذي يحدد الإطار الذي تجري فيه أحداث القصة؟",
+              options: ["السرد", "الفكرة", "الشخصيات", "الزمان والمكان"],
+              answer: 3,
+            },
+
+            {
+              q: "المغزى أو الرسالة التي تحملها القصة وتُفهم من سياق الأحداث هي:",
+              options: ["الفكرة", "الحبكة", "العقدة", "البداية"],
+              answer: 0,
+            },
+
+            {
+              q: "عندما يقوم الكاتب بابتكار مواقف جديدة أو تعديلها من الواقع، فإنه يتعامل مع عنصر:",
+              options: ["الشخصيات", "الفكرة", "الأحداث", "السرد"],
+              answer: 2,
+            },
+
+            {
+              q: "أي من العبارات التالية يمثل خصيصة أساسية للنص الأدبي؟",
+              options: [
+                "استخدام الأرقام والإحصاءات بدقة.",
+                "الاعتماد على الخيال والعاطفة.",
+                "الحياد التام.",
+                "شرح المصطلحات العلمية.",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "جملة 'الجندي أسد في المعركة' تعتبر مثالًا على:",
+              options: ["الكناية", "الحقيقة العلمية", "التشبيه", "الطباق"],
+              answer: 2,
+            },
+
+            {
+              q: "عندما يصف الكاتب صوت الأشجار ورائحة المطر، فإنه يستخدم:",
+              options: [
+                "الوصف الوجداني",
+                "الحقائق التاريخية",
+                "الوصف الحسي",
+                "المنطق",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "الأسلوب البلاغي في قوله تعالى (وتحسبهم أيقاظًا وهم رقود) هو:",
+              options: ["تشبيه", "استعارة", "طباق", "كناية"],
+              answer: 2,
+            },
+
+            {
+              q: "الفائدة من تصميم مخطط قبل الكتابة هي:",
+              options: [
+                "جعل النص أطول",
+                "استخدام كلمات صعبة",
+                "ضمان تسلسل الأفكار",
+                "إخفاء الأخطاء",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "وصف مشاعر الخوف والقلق هو مثال على:",
+              options: [
+                "الوصف الحسي",
+                "الوصف الوجداني",
+                "الوصف الخارجي",
+                "الوصف العلمي",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "وصف المكان من الباب للجدران ثم الأثاث هو ترتيب:",
+              options: ["زمني", "عام إلى خاص", "مكاني", "خاص إلى عام"],
+              answer: 2,
+            },
+
+            {
+              q: "أفضل أداة لتعميق الوصف الأدبي:",
+              options: [
+                "الأرقام",
+                "الوصف الحسي فقط",
+                "التشبيهات والاستعارات",
+                "الجمل الطويلة",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "وصف (صوت قطرات الماء) يندرج تحت وصف:",
+              options: ["المذاقات", "المشمومات", "المرئيات", "المسموعات"],
+              answer: 3,
+            },
+
+            {
+              q: "الهدف من مخطط الموضوع هو:",
+              options: [
+                "زيادة طول النص",
+                "تنظيم جميع العناصر",
+                "استعمال كلمات صعبة",
+                "إثبات التخطيط",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "ما الذي يميز المذكرات الأدبية عن القصة الخيالية؟",
+              options: [
+                "وجود شخصيات",
+                "لغة أدبية",
+                "ارتباطها بالواقع الحقيقي للكاتب",
+                "وجود عقدة وحل",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "الخطوة الأهم قبل كتابة مذكرات عن يوم مهم:",
+              options: [
+                "أسلوب بلاغي معقد",
+                "تذكر التفاصيل والمشاعر",
+                "اختلاق أحداث",
+                "كتابة مقدمة طويلة",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "الهدف من الوصف الدقيق في المذكرات هو:",
+              options: [
+                "إطالة النص",
+                "إظهار المهارة",
+                "نقل القارئ للحدث",
+                "إخفاء الحقائق",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "الشخصية المحورية في المذكرات الأدبية دائمًا هي:",
+              options: [
+                "شخصية تاريخية",
+                "شخصية خيالية",
+                "المجتمع",
+                "الكاتب نفسه",
+              ],
+              answer: 3,
+            },
+
+            {
+              q: "عندما يصف الكاتب مشاعره وتأثره بحدث، فهذا يسمى:",
+              options: [
+                "الوصف الخارجي",
+                "السرد التاريخي",
+                "الوصف الوجداني",
+                "الحوار",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "وصف مشاعر الخوف لشخصية ما هو وصف:",
+              options: ["حسي", "وجداني", "مكاني", "زماني"],
+              answer: 1,
+            },
+
+            {
+              q: "العنصر الذي يمثل ذروة الأحداث في القصة هو:",
+              options: ["البداية", "الحل", "العقدة", "الفكرة"],
+              answer: 2,
+            },
+
+            {
+              q: "الأسلوب الأكثر شيوعًا في المذكرات هو استخدام:",
+              options: [
+                "ضمير المخاطب",
+                "ضمير الغائب",
+                "ضمير المتكلم",
+                "التقرير العلمي",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "المادة الخام التي يقوم عليها فن القصة والمذكرات هي:",
+              options: ["الحوار", "الوصف", "الفكرة", "الشخصيات"],
+              answer: 3,
+            },
+
+            {
+              q: "جملة (كان الجندي أسدًا) مثال على:",
+              options: ["الكناية", "الجناس", "الطباق", "التشبيه"],
+              answer: 3,
+            },
+
+            // ======================
+            //   أسئلة صح / خطأ
+            // ======================
+
+            {
+              q: "يجب على الكاتب ذكر فكرة القصة صراحة في بدايتها.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "الشخصيات الثانوية ليست ضرورية في القصة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "الوصف الدقيق يزيد من جمال القصة.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "السرد القصصي يتكون من بداية وعقدة وحل.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "لا يمكن استلهام القصص من مواقف حقيقية.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "النص العلمي يهدف إلى إمتاع القارئ.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "الوصف الأدبي يعتمد على دمج الحسي مع الوجداني.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "الاستعارة هي تشبيه صريح.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "النص الأدبي يخلو من الحقائق تمامًا.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "المخطط يساعد على تجنب التكرار.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "الوصف الأدبي الناجح يدمج الوصف الحسي والوجداني.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "عند وصف شخصية يُكتفى بالشكل الخارجي فقط.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "الترتيب من العام إلى الخاص يبدأ بالتفاصيل.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "انتقاء الألفاظ الدقيقة ينقل الصورة بوضوح.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "الوصف الأدبي هدفه نقل الحقائق فقط.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "كاتب المذكرات يجب أن يلتزم بالصدق التام.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "يمكن تجاهل المشاعر في المذكرات والتركيز على الوقائع.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "المذكرات الأدبية ليست مصدرًا مهمًا لأنها شخصية.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "الترتيب الزمني هو الطريقة الوحيدة لكتابة المذكرات.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "اللغة الأدبية تعزز من قيمة المذكرات.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "الوصف الحسي ينقل الانطباعات الداخلية.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "يجب أن تكون أحداث القصة واقعية تمامًا.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "المخطط يساعد على اكتمال العناصر وتنظيم الأفكار.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+            {
+              q: "المذكرات سجل موضوعي يخلو من العاطفة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+            {
+              q: "انتقاء الألفاظ والأساليب البلاغية غير مؤثر في جودة النص.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+          ],
+        },
+        geometry: {
+          title: "اختبار الوحدة الخامسة",
+          icon: "5️⃣",
+          description: "كفاية الاستماع والتواصل 1-1",
+          questions: [
+            // ===============================
+            //       اختيار من متعدد
+            // ===============================
+
+            {
+              q: "أي من التالي ليس من أركان عملية الاتصال اللغوي الأساسية؟",
+              options: ["المرسل", "المستقبل", "الضوضاء", "الرسالة"],
+              answer: 2,
+            },
+
+            {
+              q: "الاستماع مع تركيز وانتباه بهدف الفهم والتحليل يسمى:",
+              options: ["السمع", "الإصغاء", "الكلام", "القراءة"],
+              answer: 1,
+            },
+
+            {
+              q: "أي من التالي يعد من آداب الاستماع المهمة التي تظهر الاحترام للمتحدث؟",
+              options: [
+                "مقاطعة المتحدث",
+                "الانشغال بالهاتف",
+                "النظر إلى المتحدث وإظهار الاهتمام",
+                "التفكير في أمور شخصية",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "استخدام رسم يتكون من فكرة مركزية تتفرع منها الأفكار الرئيسية والفرعية لتدوين الملاحظات هو استراتيجية:",
+              options: [
+                "التلخيص النصي",
+                "شجرة الذاكرة",
+                "إعادة الصياغة",
+                "قائمة نقطية",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "عندما يغير المحاضر من نبرة صوته ويرفعها عند نقطة معينة، فإنه غالبًا يهدف إلى:",
+              options: [
+                "إرباك المستمعين",
+                "لفت الانتباه إلى أهمية هذه النقطة",
+                "إنهاء المحاضرة بسرعة",
+                "تجربة صوته",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "أي من التالي ليس من المكونات الأربعة الأساسية لعملية الاتصال اللغوي؟",
+              options: ["المرسل", "الرسالة", "الضوضاء", "المستقبل"],
+              answer: 2,
+            },
+
+            {
+              q: "الاستماع إلى صديق يشاركك مشاكله بهدف مواساته يندرج تحت:",
+              options: [
+                "الاستمتاع",
+                "المشاركة العاطفية",
+                "الحصول على معلومات",
+                "النقد والتحليل",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "ماذا يُطلق على الاستماع الذي يتسم بالتركيز الشديد بهدف الفهم العميق؟",
+              options: ["السماع", "الإنصات", "الكلام", "القراءة"],
+              answer: 1,
+            },
+
+            {
+              q: "حسب الدراسات المذكورة، ما هي النسبة الأكبر التي تؤثر في فهمنا للحديث؟",
+              options: [
+                "مضمون الحديث",
+                "نبرة الصوت",
+                "حركات الجسم وعلامات الوجه",
+                "سرعة الكلام",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "التخلص من التحيزات في الاستماع يعني:",
+              options: [
+                "أن توافق على كل ما يقال",
+                "أن تقاطع المتحدث",
+                "أن تستمع بعقل منفتح دون إصدار أحكام مسبقة",
+                "أن تتحدث أكثر مما تستمع",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "عندما يقول المتحدث: تتكون الخلية من ثلاثة أجزاء رئيسية... فإنه يستخدم:",
+              options: ["التعليل", "المقارنة", "التعداد", "القصة"],
+              answer: 2,
+            },
+
+            {
+              q: "أي من الأساليب التالية يعد الأكثر فعالية للاحتفاظ بالمعلومات حسب هرم التعلم؟",
+              options: [
+                "القراءة فقط",
+                "الاستماع والمشاهدة",
+                "المناقشة مع الآخرين",
+                "الشرح للآخرين والتطبيق العملي",
+              ],
+              answer: 3,
+            },
+
+            {
+              q: "الهدف الرئيسي من مهارة تدوين الملحوظات أثناء الاستماع هو:",
+              options: [
+                "إضاعة الوقت",
+                "تسجيل كل كلمة",
+                "المساعدة على التركيز وتذكر الأفكار الرئيسية",
+                "إظهار الاحترام للمتحدث",
+              ],
+              answer: 2,
+            },
+
+            {
+              q: "الطالب الذي يفضل التعلم من خلال التجارب يوصف بأن أسلوبه:",
+              options: ["سمعي", "بصري", "حركي (العملي)", "فردي"],
+              answer: 2,
+            },
+
+            {
+              q: "عندما يقول متحدث: انخفضت المبيعات بسبب ضعف الحملة التسويقية، فهو يستخدم:",
+              options: [
+                "التعريف",
+                "التعليل (السبب والنتيجة)",
+                "الترتيب الزمني",
+                "المقارنة",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "أي من التالي يمثل أعلى درجات التركيز والتفاعل؟",
+              options: ["السمع", "السماع", "الإنصات", "الاستماع"],
+              answer: 2,
+            },
+
+            {
+              q: "استجابة المتلقي التي توضّح فهمه للرسالة تسمى:",
+              options: ["القناة", "المرسل", "الرسالة", "التغذية الراجعة"],
+              answer: 3,
+            },
+
+            {
+              q: "الاستماع إلى خطبة الجمعة بتركيز هو مثال على:",
+              options: [
+                "السمع العرضي",
+                "الإنصات الفعال",
+                "السماع غير المقصود",
+                "التجاهل",
+              ],
+              answer: 1,
+            },
+
+            {
+              q: "الطرف الذي يبدأ عملية الاتصال هو:",
+              options: ["المستقبل", "المرسل", "القناة", "التشويش"],
+              answer: 1,
+            },
+
+            {
+              q: "أي من التصرفات التالية يعد من آداب الاستماع؟",
+              options: [
+                "مقاطعة المتحدث",
+                "الانشغال بالهاتف",
+                "النظر مباشرة إلى المتحدث",
+                "التفكير في الرد",
+              ],
+              answer: 2,
+            },
+
+            // ===============================
+            //            صح / خطأ
+            // ===============================
+
+            {
+              q: "تقتصر عملية الاتصال اللغوي على المرسل والمستقبل فقط.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "الحالة النفسية والجسدية للمستمع لا تؤثر على فهمه.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "عدم مقاطعة المتحدث يعد من آداب الاستماع الجيد.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+
+            {
+              q: "الإصغاء هو مجرد استقبال الأصوات دون تركيز.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "يمكن تنظيم الكلام بترتيب زمني أو حسب السبب والنتيجة.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+
+            {
+              q: "عملية الاتصال تقتصر فقط على المرسل والرسالة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "مقاطعة المتحدث دليل اهتمام.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "الاستماع يكون دائمًا بهدف الحصول على معلومات جديدة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "قناة الاتصال هي الوسيلة التي تنتقل عبرها الرسالة.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+
+            {
+              q: "لغة الجسد ونبرة الصوت تأثيرهما ضئيل جدًا.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "الاستماع الفعال لا يحتاج إلى تركيز.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "استخدام التعداد والمقارنة يسهل الفهم والتذكر.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+
+            {
+              q: "جميع الناس لديهم نفس أسلوب التعلم.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "تحليل النص المسموع يقتصر على فهم الكلمات فقط.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "إتقان مهارة الاستماع يحسن التحصيل الدراسي.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+
+            {
+              q: "السمع والاستماع مصطلحان مترادفان.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "مهارة الاستماع أساسية لتعلم اللغات.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+
+            {
+              q: "في عملية الاتصال يقوم المرسل بفك الترميز.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "تكتمل عملية الاتصال بدون تغذية راجعة.",
+              options: ["صح", "خطأ"],
+              answer: 1,
+            },
+
+            {
+              q: "عدم مقاطعة المتحدث من أهم آداب الاستماع.",
+              options: ["صح", "خطأ"],
+              answer: 0,
+            },
+          ],
+        },
+        analogies: {
+          title: "قريبا...",
+          icon: "🚧",
+          description: "",
+          questions: [],
+        },
+        patterns: {
+          title: "قريبا...",
+          icon: "🚧",
+          description: "",
+          questions: [],
+        },
+        reading: {
+          title: "قريبا...",
+          icon: "🚧",
+          description: "",
+          questions: [],
+        },
+        grammar: {
+          title: "قريبا...",
+          icon: "🚧",
+          description: "",
+          questions: [],
+        },
+        comprehensive: {
+          title: "قريبا...",
+          icon: "🚧",
+          description: "",
+          questions: [],
+        },
+      };
+
+      let currentUser = "";
+      let currentQuiz = null;
+      let userAnswers = {};
+      let testHistory = []; // لتخزين التاريخ الكامل للاختبارات
+
+      // تهيئة عرض الفيديوهات
+      function initVideosList() {
+        videosContainer.innerHTML = "";
+        Object.keys(lessons).forEach((key) => {
+          const lesson = lessons[key];
+          const videoCard = document.createElement("div");
+          videoCard.className = "quiz-card";
+          videoCard.onclick = () => playVideo(key);
+          videoCard.innerHTML = `
+          <div class="quiz-icon">${lesson.icon}</div>
+          <div class="quiz-title">${lesson.title}</div>
+          <div class="quiz-description">${lesson.description}</div>
+        `;
+          videosContainer.appendChild(videoCard);
+        });
+      }
+
+      // تهيئة عرض الاختبارات
+      function initQuizList() {
+        quizList.innerHTML = "";
+        Object.keys(quizzes).forEach((key) => {
+          const quiz = quizzes[key];
+          const quizCard = document.createElement("div");
+          quizCard.className = "quiz-card";
+          quizCard.onclick = () => selectQuiz(key);
+          quizCard.innerHTML = `
+          <div class="quiz-icon">${quiz.icon}</div>
+          <div class="quiz-title">${quiz.title}</div>
+          <div class="quiz-description">${quiz.description}</div>
+        `;
+          quizList.appendChild(quizCard);
+        });
+      }
+
+      // تهيئة الإحصائيات
+      function initStats() {
+        const scores = loadScores();
+        const totalTests = scores.length;
+        const totalScore = scores.reduce((sum, s) => sum + s.score, 0);
+        const averageScore =
+          totalTests > 0 ? Math.round(totalScore / totalTests) : 0;
+
+        document.getElementById("totalTests").textContent = totalTests;
+        document.getElementById("averageScore").textContent =
+          averageScore + "%";
+        document.getElementById("progressFill").style.width =
+          averageScore + "%";
+      }
+
+      function selectQuiz(quizType) {
+        // التحقق من الاختبارات المقفلة
+        const lockedQuizzes = [
+          "analogies",
+          "patterns",
+          "reading",
+          "grammar",
+          "comprehensive",
+        ];
+
+        if (lockedQuizzes.includes(quizType)) {
+          alert(
+            "⛔ هذا الاختبار مقفل حالياً. يُرجى إكمال الاختبارات السابقة أولاً."
+          );
+          return;
+        }
+
+        currentQuiz = quizzes[quizType];
+        document.getElementById("quizSelection").style.display = "none";
+        document.getElementById("quizContent").style.display = "block";
+        document.getElementById("quizTitle").innerHTML =
+          currentQuiz.icon + " " + currentQuiz.title;
+        document.getElementById("usernameInput").style.display = "flex";
+        document.getElementById("quizContainer").style.display = "none";
+        document.getElementById("result").style.display = "none";
+        document.getElementById("answersReview").style.display = "none";
+        document.getElementById("username").value = "";
+        userAnswers = {};
+      }
+
+      function backToQuizSelection() {
+        document.getElementById("quizSelection").style.display = "block";
+        document.getElementById("quizContent").style.display = "none";
+        currentQuiz = null;
+        userAnswers = {};
+      }
+
+      function showSection(id) {
+        Object.values(sections).forEach((s) => s.classList.remove("active"));
+        sections[id].classList.add("active");
+
+        if (id === "home") {
+          statsBar.style.display = "grid";
+          initStats();
+          updateLeaderboard();
+        } else {
+          statsBar.style.display = "none";
+        }
+
+        if (id === "quiz") {
+          backToQuizSelection();
+        }
+      }
+
+      function backHome() {
+        showSection("home");
+        videoPlayer.style.display = "none";
+      }
+
+      function playVideo(key) {
+        // التحقق من الدروس المقفلة
+        const lockedLessons = [
+          "video6",
+          "video7",
+          "video8",
+          "video9",
+          "video10",
+        ];
+
+        if (lockedLessons.includes(key)) {
+          alert("⛔ هذا الدرس مقفل حالياً. يُرجى إكمال الدروس السابقة أولاً.");
+          return;
+        }
+
+        const lesson = lessons[key];
+        videoPlayer.style.display = "block";
+        videoSource.src = lesson.src;
+        videoEl.load();
+      }
+
+      function startQuiz() {
+        showSection("quiz");
+      }
+
+      function confirmUsername() {
+        const name = document.getElementById("username").value.trim();
+        if (!name) return alert("الرجاء إدخال اسمك أولاً");
+        if (!currentQuiz) return alert("الرجاء اختيار اختبار أولاً");
+        currentUser = name;
+        document.getElementById("usernameInput").style.display = "none";
+        document.getElementById("quizContainer").style.display = "block";
+        loadQuiz();
+      }
+
+      function loadQuiz() {
+        if (!currentQuiz) return;
+
+        const quizContainer = document.getElementById("quizContainer");
+        quizContainer.innerHTML = "";
+        document.getElementById("result").style.display = "none";
+        document.getElementById("answersReview").style.display = "none";
+        userAnswers = {};
+
+        currentQuiz.questions.forEach((item, i) => {
+          const div = document.createElement("div");
+          div.classList.add("question");
+          div.innerHTML = `
+          <p><strong>${i + 1}.</strong> ${item.q}</p>
+          ${item.options
+            .map(
+              (opt, idx) => `
+            <label>
+              <input type="radio" name="q${i}" value="${idx}" />
+              ${opt}
+            </label>
+          `
+            )
+            .join("")}
+        `;
+          quizContainer.appendChild(div);
+        });
+
+        const submitBtn = document.createElement("button");
+        submitBtn.textContent = "إرسال الإجابات";
+        submitBtn.style.marginTop = "20px";
+        submitBtn.style.display = "block";
+        submitBtn.style.marginLeft = "auto";
+        submitBtn.style.marginRight = "auto";
+        submitBtn.onclick = calcResult;
+        quizContainer.appendChild(submitBtn);
+      }
+
+      function calcResult() {
+        if (!currentQuiz) return;
+
+        let score = 0;
+        const userSelections = {};
+        const detailedAnswers = [];
+        
+        // جمع الإجابات وحساب النتيجة
+        currentQuiz.questions.forEach((q, i) => {
+          const answer = document.querySelector(`input[name='q${i}']:checked`);
+          const userAnswer = answer ? parseInt(answer.value) : null;
+          userSelections[i] = userAnswer;
+          
+          if (userAnswer === q.answer) {
+            score++;
+            userAnswers[i] = true;
+          } else {
+            userAnswers[i] = false;
+          }
+
+          // حفظ الإجابات التفصيلية
+          detailedAnswers.push({
+            question: q.q,
+            options: q.options,
+            userAnswer: userAnswer,
+            correctAnswer: q.answer,
+            isCorrect: userAnswer === q.answer
+          });
+        });
+
+        const percent = Math.round(
+          (score / currentQuiz.questions.length) * 100
+        );
+        const result = document.getElementById("result");
+        let comment = "";
+        if (percent === 100) comment = "🌟 ممتاز جدًا!";
+        else if (percent >= 70) comment = "👏 أداء رائع!";
+        else if (percent >= 50) comment = "🙂 جيد، حاول مرة أخرى!";
+        else comment = "💪 تحتاج مراجعة أكثر.";
+
+        result.innerHTML = `
+        <div style="font-size: clamp(36px, 8vw, 48px); margin-bottom: 15px;">${
+          percent >= 70 ? "✅" : "📝"
+        }</div>
+        <div style="font-size: clamp(20px, 3vw, 24px); margin-bottom: 10px;">نتيجتك: ${score}/${
+          currentQuiz.questions.length
+        }</div>
+        <div style="font-size: clamp(28px, 5vw, 32px); font-weight: 700; color: var(--accent); margin-bottom: 10px;">${percent}%</div>
+        <div style="margin-bottom: 20px;">${comment}</div>
+        <button onclick="showAnswersReview()" style="display: block; margin: 0 auto 10px auto; background: var(--muted);">عرض الإجابات</button>
+        <button onclick="retryQuiz()" style="display: block; margin: 0 auto;">إعادة المحاولة</button>
+      `;
+        result.style.display = "block";
+
+        // حفظ الإجابات للمراجعة
+        window.userSelections = userSelections;
+        window.detailedAnswers = detailedAnswers;
+
+        // حفظ النتيجة مع الإجابات التفصيلية
+        saveScore(currentUser, percent, currentQuiz.title, detailedAnswers);
+        updateLeaderboard();
+        initStats();
+      }
+
+      function showAnswersReview() {
+        if (!currentQuiz || !window.userSelections) return;
+        
+        const reviewContainer = document.getElementById("answersReview");
+        reviewContainer.innerHTML = `
+          <h3>مراجعة الإجابات</h3>
+          <p style="text-align: center; color: var(--muted); margin-bottom: 20px;">
+            🔵 إجابتك | 🟢 الإجابة الصحيحة
+          </p>
+        `;
+        
+        currentQuiz.questions.forEach((q, i) => {
+          const userAnswer = window.userSelections[i];
+          const isCorrect = userAnswer === q.answer;
+          
+          const reviewItem = document.createElement("div");
+          reviewItem.className = `review-item ${isCorrect ? 'correct' : 'incorrect'}`;
+          
+          let answerContent = "";
+          q.options.forEach((opt, idx) => {
+            const isUserChoice = userAnswer === idx;
+            const isCorrectAnswer = q.answer === idx;
+            
+            let className = "";
+            if (isUserChoice && isCorrectAnswer) {
+              className = "correct-answer";
+            } else if (isUserChoice && !isCorrectAnswer) {
+              className = "wrong-answer";
+            } else if (!isUserChoice && isCorrectAnswer) {
+              className = "correct-answer";
+            }
+            
+            answerContent += `
+              <div class="review-answer ${className}">
+                ${isUserChoice ? '🔵' : ''}
+                ${isCorrectAnswer ? '🟢' : ''}
+                <span>${opt}</span>
+                ${isUserChoice && isCorrectAnswer ? '<span class="answer-status status-correct">إجابتك الصحيحة</span>' : ''}
+                ${isUserChoice && !isCorrectAnswer ? '<span class="answer-status status-incorrect">إجابتك الخاطئة</span>' : ''}
+                ${!isUserChoice && isCorrectAnswer ? '<span class="answer-status status-correct">الإجابة الصحيحة</span>' : ''}
+              </div>
+            `;
+          });
+          
+          reviewItem.innerHTML = `
+            <div class="review-question">
+              <span class="answer-status ${isCorrect ? 'status-correct' : 'status-incorrect'}">
+                ${isCorrect ? '✓ صحيح' : '✗ خطأ'}
+              </span>
+              <strong>${i + 1}.</strong> ${q.q}
+            </div>
+            ${answerContent}
+          `;
+          
+          reviewContainer.appendChild(reviewItem);
+        });
+        
+        // إضافة زر العودة للنتيجة
+        const backToResultBtn = document.createElement("button");
+        backToResultBtn.textContent = "العودة للنتيجة";
+        backToResultBtn.style.margin = "20px auto 0 auto";
+        backToResultBtn.style.display = "block";
+        backToResultBtn.onclick = () => {
+          reviewContainer.style.display = "none";
+          document.getElementById("result").style.display = "block";
+        };
+        reviewContainer.appendChild(backToResultBtn);
+        
+        reviewContainer.style.display = "block";
+        document.getElementById("result").style.display = "none";
+      }
+
+      function retryQuiz() {
+        document.getElementById("quizContainer").style.display = "none";
+        document.getElementById("usernameInput").style.display = "flex";
+        document.getElementById("result").style.display = "none";
+        document.getElementById("answersReview").style.display = "none";
+        document.getElementById("username").value = "";
+        userAnswers = {};
+        initStats();
+      }
+
+      // دالة جديدة لحفظ النتيجة مع الإجابات التفصيلية
+      function saveScore(name, score, quizTitle, detailedAnswers) {
+        const testResult = {
+          name,
+          score,
+          quiz: quizTitle,
+          date: new Date().toISOString(),
+          detailedAnswers: detailedAnswers,
+          timestamp: Date.now()
+        };
+
+        // حفظ في localStorage
+        try {
+          const savedHistory = localStorage.getItem("test_history");
+          let history = savedHistory ? JSON.parse(savedHistory) : [];
+          
+          // إضافة النتيجة الجديدة
+          history.push(testResult);
+          
+          // الاحتفاظ بأخر 50 اختبار فقط
+          if (history.length > 50) {
+            history = history.slice(history.length - 50);
+          }
+          
+          localStorage.setItem("test_history", JSON.stringify(history));
+        } catch (e) {
+          console.error("Error saving test history:", e);
+        }
+
+        // الحفظ في الليدر بورد (النتائج العليا فقط)
+        const scores = loadScores();
+        scores.push({
+          name,
+          score,
+          quiz: quizTitle,
+          date: new Date().toISOString(),
+          hasDetails: true
+        });
+
+        // Sort by score (highest first)
+        scores.sort((a, b) => b.score - a.score);
+
+        // Keep only top 10
+        const top10 = scores.slice(0, 10);
+
+        // Save to localStorage
+        try {
+          localStorage.setItem("qudurat_leaderboard", JSON.stringify(top10));
+        } catch (e) {
+          console.error("Error saving scores:", e);
+        }
+      }
+
+      // دالة جديدة لتحميل التاريخ الكامل
+      function loadTestHistory() {
+        try {
+          const saved = localStorage.getItem("test_history");
+          return saved ? JSON.parse(saved) : [];
+        } catch (e) {
+          console.error("Error loading test history:", e);
+          return [];
+        }
+      }
+
+      // دالة جديدة للبحث عن اختبار محدد في التاريخ
+      function findTestInHistory(name, quiz, timestamp) {
+        const history = loadTestHistory();
+        return history.find(test => 
+          test.name === name && 
+          test.quiz === quiz && 
+          test.timestamp === timestamp
+        );
+      }
+
+      function loadScores() {
+        try {
+          const saved = localStorage.getItem("qudurat_leaderboard");
+          return saved ? JSON.parse(saved) : [];
+        } catch (e) {
+          console.error("Error loading scores:", e);
+          return [];
+        }
+      }
+
+      // دالة جديدة لعرض تفاصيل اختبار من الليدر بورد
+      function showTestDetails(name, quiz, score, date) {
+        const history = loadTestHistory();
+        
+        // البحث عن الاختبار المناسب (الأحدث بنفس الاسم والنتيجة)
+        const test = history
+          .filter(t => t.name === name && t.quiz === quiz && t.score === score)
+          .sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+        
+        if (!test) {
+          alert("❌ لا توجد تفاصيل لهذا الاختبار");
+          return;
+        }
+
+        // عرض المودال
+        document.getElementById("modalStudentName").textContent = test.name;
+        document.getElementById("modalTestName").textContent = test.quiz;
+        document.getElementById("modalTestScore").textContent = test.score + "%";
+        
+        const testDate = new Date(test.date);
+        document.getElementById("modalTestDate").textContent = 
+          testDate.toLocaleDateString('ar-SA') + " " + 
+          testDate.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+        
+        document.getElementById("modalTitle").textContent = "تفاصيل اختبار: " + test.quiz;
+        
+        // عرض الإجابات
+        const modalReview = document.getElementById("modalAnswersReview");
+        modalReview.innerHTML = `
+          <h3>مراجعة الإجابات</h3>
+          <p style="text-align: center; color: var(--muted); margin-bottom: 20px;">
+            🔵 إجابتك | 🟢 الإجابة الصحيحة
+          </p>
+        `;
+        
+        if (test.detailedAnswers && test.detailedAnswers.length > 0) {
+          test.detailedAnswers.forEach((item, i) => {
+            const isCorrect = item.isCorrect;
+            
+            const reviewItem = document.createElement("div");
+            reviewItem.className = `review-item ${isCorrect ? 'correct' : 'incorrect'}`;
+            
+            let answerContent = "";
+            item.options.forEach((opt, idx) => {
+              const isUserChoice = item.userAnswer === idx;
+              const isCorrectAnswer = item.correctAnswer === idx;
+              
+              let className = "";
+              if (isUserChoice && isCorrectAnswer) {
+                className = "correct-answer";
+              } else if (isUserChoice && !isCorrectAnswer) {
+                className = "wrong-answer";
+              } else if (!isUserChoice && isCorrectAnswer) {
+                className = "correct-answer";
+              }
+              
+              answerContent += `
+                <div class="review-answer ${className}">
+                  ${isUserChoice ? '🔵' : ''}
+                  ${isCorrectAnswer ? '🟢' : ''}
+                  <span>${opt}</span>
+                  ${isUserChoice && isCorrectAnswer ? '<span class="answer-status status-correct">إجابتك الصحيحة</span>' : ''}
+                  ${isUserChoice && !isCorrectAnswer ? '<span class="answer-status status-incorrect">إجابتك الخاطئة</span>' : ''}
+                  ${!isUserChoice && isCorrectAnswer ? '<span class="answer-status status-correct">الإجابة الصحيحة</span>' : ''}
+                </div>
+              `;
+            });
+            
+            reviewItem.innerHTML = `
+              <div class="review-question">
+                <span class="answer-status ${isCorrect ? 'status-correct' : 'status-incorrect'}">
+                  ${isCorrect ? '✓ صحيح' : '✗ خطأ'}
+                </span>
+                <strong>${i + 1}.</strong> ${item.question}
+              </div>
+              ${answerContent}
+            `;
+            
+            modalReview.appendChild(reviewItem);
+          });
+        } else {
+          modalReview.innerHTML += `
+            <div class="empty-state">
+              ❌ لا توجد تفاصيل الإجابات لهذا الاختبار
+            </div>
+          `;
+        }
+        
+        testHistoryModal.classList.add("active");
+      }
+
+      function closeTestHistory() {
+        testHistoryModal.classList.remove("active");
+      }
+
+      function updateLeaderboard() {
+        const scores = loadScores();
+        const history = loadTestHistory();
+        leaderboardList.innerHTML = "";
+
+        if (scores.length === 0) {
+          leaderboardList.innerHTML =
+            "<li class='empty-state'>لا يوجد نتائج بعد</li>";
+        } else {
+          scores.forEach((s, i) => {
+            const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "";
+            
+            // التحقق مما إذا كان هناك تفاصيل لهذا الاختبار
+            const hasDetails = history.some(h => 
+              h.name === s.name && 
+              h.quiz === s.quiz && 
+              h.score === s.score
+            );
+            
+            leaderboardList.innerHTML += `
+            <li>
+              <div class="leaderboard-item-content">
+                <div class="leaderboard-info">
+                  <span class="rank">${medal} ${i + 1}.</span>
+                  <div class="student-name">${s.name}</div>
+                  <div class="quiz-info">
+                    <span>${s.quiz}</span>
+                    <span>•</span>
+                    <span>${new Date(s.date).toLocaleDateString('ar-SA')}</span>
+                  </div>
+                </div>
+                <div class="leaderboard-actions">
+                  ${hasDetails ? `
+                    <button class="view-answers-btn" onclick="showTestDetails('${s.name}', '${s.quiz}', ${s.score}, '${s.date}')" title="عرض الإجابات">
+                      👁️ عرض الإجابات
+                    </button>
+                  ` : ''}
+                  <span class="score">${s.score}%</span>
+                </div>
+              </div>
+            </li>
+          `;
+          });
+        }
+      }
+
+      // Initialize on page load
+      initVideosList();
+      initQuizList();
+      updateLeaderboard();
+      initStats();
+    </script>
+  </body>
+</html>
